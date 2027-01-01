@@ -179,15 +179,6 @@ export default function SettingsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <LoadingSkeleton className="h-10 w-64" />
-        <LoadingSkeleton className="h-64 w-full" />
-      </div>
-    );
-  }
-
   const [geminiKey, setGeminiKey] = useState('');
 
   useEffect(() => {
@@ -196,6 +187,15 @@ export default function SettingsPage() {
       setGeminiKey(savedKey);
     }
   }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <LoadingSkeleton className="h-10 w-64" />
+        <LoadingSkeleton className="h-64 w-full" />
+      </div>
+    );
+  }
 
   const handleSaveGeminiKey = (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,63 +209,63 @@ export default function SettingsPage() {
     <div className="space-y-8 max-w-4xl">
       <div>
         <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-          Application Preferences & Settings
+          Settings
         </h1>
-        <p className="text-xs text-slate-500">Configure profile, default currency, UPI address, Google AI key, and PWA installation</p>
+        <p className="text-xs text-slate-500">Manage your profile, payment details and integrations.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Fullscreen API Card */}
-        <Card className="p-5 space-y-3 border-l-4 border-l-purple-500">
+        <Card className="device-setting">
           <div>
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center">
-              📺 Native Fullscreen
+              Fullscreen
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Instantly expands to 100% full-screen hiding all browser address bars and Chrome UI.
+              Hide browser controls for more working space.
             </p>
           </div>
 
-          <Button onClick={handleToggleFullscreen} size="sm" className="shadow-md w-full bg-purple-600 hover:bg-purple-700 text-white">
-            📺 Enter Fullscreen
+          <Button onClick={handleToggleFullscreen} size="sm" className="w-full">
+            Toggle fullscreen
           </Button>
         </Card>
 
         {/* Add to Home Screen (PWA) Card */}
-        <Card className="p-5 space-y-3 border-l-4 border-l-indigo-500">
+        <Card className="device-setting">
           <div>
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center">
-              📱 Install App (Home Screen)
+              Home screen
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Runs as a standalone mobile app launcher icon.
+              Open LendWise directly from your home screen.
             </p>
           </div>
 
-          <Button onClick={handleInstallPWA} variant="primary" size="sm" className="shadow-md w-full">
-            {isInstalled ? '✓ App Installed' : '📲 Add to Home Screen'}
+          <Button onClick={handleInstallPWA} variant="primary" size="sm" className="w-full">
+            {isInstalled ? '✓ App Installed' : 'Add to home screen'}
           </Button>
         </Card>
 
         {/* Due Date Push Notifications Card */}
-        <Card className="p-5 space-y-3 border-l-4 border-l-emerald-500">
+        <Card className="device-setting">
           <div>
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center">
-              🔔 Mobile Notifications
+              Notifications
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Get automatic OS push alerts for upcoming 5th EMI due dates & pending dues.
+              Receive reminders about upcoming and pending dues.
             </p>
           </div>
 
-          <Button onClick={handleToggleNotifications} variant={notifGranted ? 'outline' : 'primary'} size="sm" className="shadow-md w-full">
-            {notifGranted ? '✓ Active' : '🔔 Enable Notifications'}
+          <Button onClick={handleToggleNotifications} variant={notifGranted ? 'outline' : 'primary'} size="sm" className="w-full">
+            {notifGranted ? '✓ Active' : 'Enable notifications'}
           </Button>
         </Card>
       </div>
 
-      {/* AI & MCP Plugin Integration Card */}
-      <Card className="p-6 space-y-6 border-l-4 border-l-purple-500">
+      {/* AI integrations Card */}
+      <Card className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center space-x-2.5">
             <div className="p-2 bg-purple-50 dark:bg-purple-950/40 rounded-xl text-purple-600 dark:text-purple-400">
@@ -273,13 +273,13 @@ export default function SettingsPage() {
             </div>
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                AI & MCP Plugin Integration
+                AI integrations
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 rounded-full border border-emerald-300 dark:border-emerald-800">
                   Strictly Read-Only
                 </span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Connect Slice to ChatGPT, Claude Desktop, Cursor, or any MCP-compatible AI to talk with your loans.
+                Connect LendWise to ChatGPT, Claude Desktop, Cursor, or any MCP-compatible AI to talk with your loans.
               </p>
             </div>
           </div>

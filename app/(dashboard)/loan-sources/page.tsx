@@ -169,9 +169,9 @@ export default function LoanSourcesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Loan Sources & Apps
+            Loan sources
           </h1>
-          <p className="text-xs text-slate-500">Manage borrowing platforms (e.g. Slice, Navi, Bank, Custom)</p>
+          <p className="text-xs text-slate-500">Banks, apps and other lenders.</p>
         </div>
 
         <Button onClick={() => setIsAddSourceOpen(true)}>
@@ -190,7 +190,7 @@ export default function LoanSourcesPage() {
           onAction={() => setIsAddSourceOpen(true)}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="record-grid">
           {sources.map((source) => {
             const sLoans = loans.filter((l) => l.loan_source_id === source.id);
             const sDues = dues.filter((d) => sLoans.some((l) => l.id === d.loan_id));
@@ -221,23 +221,23 @@ export default function LoanSourcesPage() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
+                <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Original Principal</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Original Principal</p>
                     <p className="font-bold text-slate-900 dark:text-white">{formatINR(totalOriginalPrincipal)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-indigo-500 font-semibold uppercase">Total w/ Interest</p>
+                    <p className="text-[10px] text-indigo-500 font-semibold uppercase">With interest</p>
                     <p className="font-bold text-indigo-600 dark:text-indigo-400">
                       {formatINR(totalScheduled > 0 ? totalScheduled : totalOriginalPrincipal)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Total Paid</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Paid</p>
                     <p className="font-bold text-emerald-600">{formatINR(totalPaid)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Outstanding</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Outstanding</p>
                     <p className="font-extrabold text-amber-600">{formatINR(outstanding)}</p>
                   </div>
                 </div>

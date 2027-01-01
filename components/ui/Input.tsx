@@ -1,3 +1,6 @@
+'use client';
+
+import { Eye, EyeOff, Mail, LockKeyhole } from 'lucide-react';
 import React, { forwardRef } from 'react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -8,15 +11,20 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, helperText, className = '', id, ...props }, ref) => {
+    const [visible, setVisible] = React.useState(false);
+    const password = props.type === 'password';
+    const Symbol = password ? LockKeyhole : props.type === 'email' ? Mail : null;
     const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
     return (
       <div className="w-full max-w-full space-y-1 box-border">
         {label && (
-          <label htmlFor={inputId} className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 truncate max-w-full" title={label}>
+          <label htmlFor={inputId} className="block text-sm font-semibold text-slate-600 dark:text-slate-400 truncate max-w-full" title={label}>
             {label}
           </label>
         )}
+        <div className="relative">
+        {Symbol && <Symbol size={18} className="field-symbol" />}
         <input
           id={inputId}
           ref={ref}
@@ -27,7 +35,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               : 'border-slate-200 dark:border-slate-800'
           } ${className}`}
           {...props}
+          type={password && visible ? 'text' : props.type}
+          style={Symbol ? { paddingLeft: 44, paddingRight: password ? 44 : 12, ...props.style } : props.style}
         />
+        {password && <button type="button" className="reveal" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>
+          {visible ? <EyeOff size={19}/> : <Eye size={19}/>}
+        </button>}
+        </div>
         {error ? (
           <p className="text-xs font-medium text-rose-500">{error}</p>
         ) : helperText ? (

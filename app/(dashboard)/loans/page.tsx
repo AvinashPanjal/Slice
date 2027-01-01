@@ -160,8 +160,8 @@ export default function LoansPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Loans Directory</h1>
-          <p className="text-xs text-slate-500">Track all active and historical loan records for friends & myself</p>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Loans</h1>
+          <p className="text-xs text-slate-500">Personal and shared loans, including closed accounts.</p>
         </div>
         <Button
           onClick={() => {
@@ -170,7 +170,7 @@ export default function LoansPage() {
           }}
         >
           <Plus className="w-4 h-4 mr-1.5" />
-          Record New Loan
+          Add loan
         </Button>
       </div>
 
@@ -384,7 +384,7 @@ export default function LoansPage() {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="record-grid">
           {filteredLoans.map((loan) => {
             const loanAllocations = allocations.filter((a) => a.loan_id === loan.id);
             const loanDues = dues.filter((d) => d.loan_id === loan.id);
@@ -396,7 +396,7 @@ export default function LoansPage() {
               <Card key={loan.id} className="flex flex-col justify-between space-y-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500">
+                    <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">
                       {loan.borrower_type === 'MYSELF' ? 'MYSELF' : loan.person?.name}
                     </span>
                     <h3 className="font-extrabold text-base text-slate-900 dark:text-white mt-0.5">
@@ -409,23 +409,23 @@ export default function LoansPage() {
                   <Badge status={loan.status} />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
+                <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Original Principal</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Original Principal</p>
                     <p className="font-bold text-slate-900 dark:text-white">{formatINR(loan.original_amount)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-indigo-500 dark:text-indigo-400 font-semibold uppercase">Total w/ Interest</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">With interest</p>
                     <p className="font-bold text-indigo-600 dark:text-indigo-400">
                       {formatINR(totalScheduled > 0 ? totalScheduled : loan.original_amount)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Total Paid</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Paid</p>
                     <p className="font-bold text-emerald-600">{formatINR(paid)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase">Remaining Balance</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Remaining Balance</p>
                     <p className="font-extrabold text-amber-600">{formatINR(remaining)}</p>
                   </div>
                 </div>

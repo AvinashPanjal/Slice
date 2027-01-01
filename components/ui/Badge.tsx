@@ -24,7 +24,7 @@ export const Badge: React.FC<BadgeProps> = ({ status, className = '' }) => {
       bgClasses = 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20';
       break;
     case 'OVERDUE':
-      bgClasses = 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 animate-pulse';
+      bgClasses = 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20';
       break;
     case 'WAIVED':
     case 'SKIPPED':
@@ -40,9 +40,9 @@ export const Badge: React.FC<BadgeProps> = ({ status, className = '' }) => {
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider ${bgClasses} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${bgClasses} ${className}`}
     >
-      {label}
+      {label.toLowerCase()}
     </span>
   );
 };

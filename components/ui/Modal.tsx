@@ -18,19 +18,39 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'md',
 }) => {
+  const panel = React.useRef<HTMLDivElement>(null);
+  const close = React.useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
+
   useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    panel.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (!panel.current?.contains(document.activeElement)) return;
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab') return;
+      const items = Array.from(panel.current.querySelectorAll<HTMLElement>(
+        'button, a[href], input, select, textarea, [tabindex="0"]'
+      )).filter(el => !el.matches(':disabled') && el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = overflow;
       window.removeEventListener('keydown', handleKeyDown);
+      previous?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -50,12 +70,13 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${widthClasses} max-w-[calc(100vw-1rem)] bg-white dark:bg-[#070708] border border-slate-200 dark:border-[#1f1f23] rounded-3xl p-3.5 sm:p-6 shadow-2xl z-10 my-auto mb-16 sm:mb-auto max-h-[82vh] sm:max-h-[90vh] flex flex-col box-border overflow-hidden`}
+        ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
+        className={`relative w-full ${widthClasses} max-w-[calc(100vw-1rem)] bg-white dark:bg-[#152139] border border-slate-200 dark:border-slate-800 rounded-3xl p-3.5 sm:p-6 shadow-2xl z-10 my-auto max-h-[94dvh] sm:max-h-[90vh] flex flex-col box-border overflow-hidden`}
       >
         <div className="flex items-center justify-between pb-2.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800 mb-3 sm:mb-4 shrink-0">
           <h3 className="text-sm sm:text-lg font-extrabold text-slate-900 dark:text-white pr-2 truncate">{title}</h3>
           <button
-            onClick={onClose}
+            aria-label="Close dialog" onClick={onClose}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />

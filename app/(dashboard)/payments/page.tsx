@@ -106,13 +106,13 @@ export default function PaymentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Monthly Payments & Dues
+            Payments
           </h1>
-          <p className="text-xs text-slate-500">Track expected dues, received payments, and allocations for {formatMonthDisplay(selectedMonth)}</p>
+          <p className="text-xs text-slate-500">Dues and receipts for {formatMonthDisplay(selectedMonth)}</p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap gap-2">
           <input
-            type="month"
+            aria-label="Payment month" type="month"
             className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none dark:bg-[#131b2e] dark:text-white"
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
@@ -125,38 +125,38 @@ export default function PaymentsPage() {
       </div>
 
       {/* Month Summary Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="month-summary sheet">
         <Card className="bg-[#0b1c30] text-white dark:bg-slate-800">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Expected for {formatMonthDisplay(selectedMonth)}</p>
+          <p className="text-xs font-medium text-slate-200">Expected for {formatMonthDisplay(selectedMonth)}</p>
           <h3 className="text-2xl font-black mt-1 tracking-tight">{formatINR(expectedMonth)}</h3>
         </Card>
 
         <Card className="border-emerald-200 dark:border-emerald-900/40 bg-emerald-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total Received</p>
+          <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Total Received</p>
           <h3 className="text-2xl font-black mt-1 tracking-tight text-emerald-600 dark:text-emerald-400">{formatINR(receivedMonth)}</h3>
         </Card>
 
         <Card className="border-amber-200 dark:border-amber-900/40 bg-amber-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Total Pending</p>
+          <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Total Pending</p>
           <h3 className="text-2xl font-black mt-1 tracking-tight text-amber-600 dark:text-amber-400">{formatINR(pendingMonth)}</h3>
         </Card>
       </div>
 
       {/* Dues Filter Bar */}
-      <Card className="p-4 flex items-center justify-between">
-        <div className="flex items-center space-x-2 overflow-x-auto">
+      <Card className="p-4 flex flex-wrap gap-2 items-center justify-between">
+        <div className="flex items-center flex-wrap gap-2">
           <Filter className="w-4 h-4 text-slate-400 mr-1" />
           {(['ALL', 'PAID', 'PENDING', 'PARTIALLY_PAID', 'OVERDUE'] as const).map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
                 statusFilter === st
                   ? 'bg-[#0b1c30] text-white dark:bg-slate-700'
                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200'
               }`}
             >
-              {st === 'ALL' ? 'All Dues' : st.replace('_', ' ')}
+              {st === 'ALL' ? 'All Dues' : st.toLowerCase().replace('_', ' ')}
             </button>
           ))}
         </div>
@@ -225,11 +225,11 @@ export default function PaymentsPage() {
 
       {/* Recent Recorded Payments Log */}
       <div className="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
-        <h2 className="text-lg font-black text-slate-900 dark:text-white">Recent Payment Transactions</h2>
+        <h2 className="text-lg font-black text-slate-900 dark:text-white">Payment history</h2>
 
         <div className="bg-white dark:bg-[#131b2e] rounded-3xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
           {payments.slice(0, 10).map((pay) => (
-            <div key={pay.id} className="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+            <div key={pay.id} className="p-4 flex flex-wrap gap-2 items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
                   ₹

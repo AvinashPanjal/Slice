@@ -1,8 +1,11 @@
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'LendWise - Full-Stack Personal Loan & Payment Reminder Ledger',
+  title: 'LendWise · Personal loan ledger',
   description: 'Track money borrowed through loan apps for yourself and friends, monthly dues, flexible payments, and WhatsApp reminders.',
   manifest: '/manifest.json',
   appleWebApp: {
@@ -18,8 +21,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{__html: "try{if(localStorage.theme==='dark')document.documentElement.classList.add('dark')}catch{}"}}/>
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="theme-color" content="#0b1c30" />
@@ -27,7 +31,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body className="min-h-screen antialiased bg-[#f8f9ff] dark:bg-[#0b1c30] text-slate-900 dark:text-white">
+      <body className="min-h-screen antialiased ">
         {children}
         <script
           dangerouslySetInnerHTML={{
