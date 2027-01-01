@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from '@/components/layout/Brand';
 import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
@@ -94,7 +95,7 @@ function PayPageContent() {
     <div className="min-h-screen bg-[#0b1c30] text-white flex flex-col items-center justify-center p-4 sm:p-6">
       {/* Floating Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-5 z-50 bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-2xl text-xs shadow-2xl animate-bounce border border-emerald-300 flex items-center space-x-2">
+        <div className="fixed top-5 z-50 bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-2xl text-xs shadow-2xl  border border-emerald-300 flex items-center space-x-2">
           <Check className="w-4 h-4" />
           <span>{toastMsg}</span>
         </div>
@@ -103,18 +104,16 @@ function PayPageContent() {
       <div className="w-full max-w-md space-y-4">
         {/* Header Branding */}
         <div className="text-center space-y-1.5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-indigo-500/20">
-            <Wallet className="w-6 h-6" />
-          </div>
-          <h1 className="text-xl font-black tracking-tight">LendWise Instant Pay</h1>
-          <p className="text-[11px] text-slate-400">Personal UPI Payment Portal for {pn}</p>
+          <Brand/>
+          <h1 className="text-3xl font-medium">UPI payment</h1>
+          <p className="text-[11px] text-slate-400">Paying {pn}</p>
         </div>
 
         {/* Main Payment Card */}
-        <Card className="p-5 bg-[#131b2e] border-slate-800 space-y-4 shadow-2xl rounded-3xl">
+        <Card className="p-5 bg-[#131b2e] border-slate-800 space-y-4 rounded-2xl">
           {/* Amount Display */}
           <div className="bg-[#0b1c30] p-4 rounded-2xl text-center border border-slate-800/80 space-y-0.5">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Transfer Amount</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Amount to pay</p>
             <p className="text-3xl font-black text-emerald-400 tracking-tight">
               {formatINR(am)}
             </p>
@@ -128,7 +127,7 @@ function PayPageContent() {
             </div>
             <button
               onClick={handleCopyUPI}
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shrink-0 flex items-center space-x-1 shadow-md"
+              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shrink-0 flex items-center space-x-1 shadow-md"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy ID'}</span>

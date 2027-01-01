@@ -152,8 +152,8 @@ export default function PeoplePage() {
       {/* Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">People Ledger</h1>
-          <p className="text-xs text-slate-500">Manage individual borrowers, loan breakdown, and payment status</p>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">People</h1>
+          <p className="text-xs text-slate-500">Find a borrower or review their balance.</p>
         </div>
         <Button
           onClick={() => {
@@ -162,7 +162,7 @@ export default function PeoplePage() {
           }}
         >
           <Plus className="w-4 h-4 mr-1.5" />
-          Add New Person
+          Add person
         </Button>
       </div>
 
@@ -172,17 +172,17 @@ export default function PeoplePage() {
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by name or phone number..."
+            aria-label="Find people" placeholder="Name or phone number"
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b1c30] dark:bg-[#131b2e] dark:text-white"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
-        <div className="flex items-center space-x-2 overflow-x-auto">
+        <div className="people-filters">
           <select
             className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none dark:bg-[#131b2e] dark:text-white"
-            value={statusFilter}
+            aria-label="Payment status" value={statusFilter}
             onChange={(e: any) => setStatusFilter(e.target.value)}
           >
             <option value="ALL">All People</option>
@@ -194,7 +194,7 @@ export default function PeoplePage() {
 
           <select
             className="rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none dark:bg-[#131b2e] dark:text-white"
-            value={sortBy}
+            aria-label="Sort people" value={sortBy}
             onChange={(e: any) => setSortBy(e.target.value)}
           >
             <option value="NAME">Sort by Name</option>
@@ -208,8 +208,8 @@ export default function PeoplePage() {
       {filteredSummaries.length === 0 ? (
         <EmptyState
           icon={<Users className="w-6 h-6 text-slate-400" />}
-          title="No People Found"
-          description="Start tracking payments by adding your first borrower profile."
+          title={people.length ? "No matching people" : "Add your first borrower"}
+          description={people.length ? "Try another name or payment status." : "Create a profile to track loans and repayments."}
           actionLabel="Add Person"
           onAction={() => {
             setEditingPerson(null);
@@ -217,10 +217,10 @@ export default function PeoplePage() {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="record-grid">
           {filteredSummaries.map((s) => (
             <Card key={s.person.id} className="flex flex-col justify-between space-y-4">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2 break-words">
                 <div>
                   <Link href={`/people/${s.person.id}`} className="font-extrabold text-base text-slate-900 dark:text-white hover:underline">
                     {s.person.name}
@@ -231,27 +231,27 @@ export default function PeoplePage() {
               </div>
 
               {/* Stats Summary */}
-              <div className="grid grid-cols-2 gap-2 p-3 bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-2xl text-xs">
+              <div className="grid grid-cols-2 gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl text-xs">
                 <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-bold">Total Borrowed</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Total Borrowed</p>
                   <p className="font-bold text-slate-900 dark:text-white">{formatINR(s.total_borrowed)}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] uppercase font-bold">Total Paid</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Total Paid</p>
                   <p className="font-bold text-emerald-600 dark:text-emerald-400">{formatINR(s.total_paid)}</p>
                 </div>
                 <div className="pt-1 border-t border-slate-200 dark:border-slate-700">
-                  <p className="text-slate-400 text-[10px] uppercase font-bold">Outstanding</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Outstanding</p>
                   <p className="font-extrabold text-amber-600 dark:text-amber-400">{formatINR(s.outstanding)}</p>
                 </div>
                 <div className="pt-1 border-t border-slate-200 dark:border-slate-700">
-                  <p className="text-slate-400 text-[10px] uppercase font-bold">Active Loans</p>
-                  <p className="font-bold text-slate-900 dark:text-white">{s.active_loans_count} Loans</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Active Loans</p>
+                  <p className="font-bold text-slate-900 dark:text-white">{s.active_loans_count}</p>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center space-x-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <Link href={`/people/${s.person.id}`} className="flex-1">
                   <Button variant="outline" size="sm" className="w-full text-xs">
                     <Eye className="w-3.5 h-3.5 mr-1" />

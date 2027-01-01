@@ -9,25 +9,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f8f9ff',
-          100: '#e5eeff',
-          200: '#d3e4fe',
-          300: '#bec6e0',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#1e293b',
-          800: '#0f172a',
-          900: '#090e1a',
-          950: '#000000',
-        },
-        amoled: {
-          bg: '#000000',
-          surface: '#090e1a',
-          card: '#0d1322',
-          border: '#1e293b',
-          muted: '#94a3b8',
+        slate: {
+          50: '#f7f8fb', 100: '#eef1f7', 200: '#dfe3eb', 300: '#c7cddb',
+          400: '#858fa4', 500: '#606c83', 600: '#48556c', 700: '#33415c',
+          800: '#25334c', 900: '#13213c', 950: '#0b1428',
         },
         financial: {
           paid: '#10b981',
@@ -36,12 +21,13 @@ module.exports = {
           waived: '#64748b',
         }
       },
+      fontWeight: { black: '700', extrabold: '650' },
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
+        xl: '0.55rem', '2xl': '0.75rem',
+        '3xl': '1rem',
       },
       fontFamily: {
-        sans: ['Geist', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['DM Sans Variable', 'system-ui', 'sans-serif'],
         mono: ['Geist Mono', 'monospace'],
       },
     },

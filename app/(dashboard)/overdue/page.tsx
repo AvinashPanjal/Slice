@@ -105,15 +105,15 @@ export default function OverduePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Overdue Dues Ledger
+            Overdue
           </h1>
-          <p className="text-xs text-slate-500">All past-due payments grouped by person for quick WhatsApp reminder follow-ups</p>
+          <p className="text-xs text-slate-500">Past-due payments by borrower.</p>
         </div>
 
         <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center space-x-3 text-rose-600 dark:text-rose-400">
           <ShieldAlert className="w-5 h-5" />
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider">Total Overdue Portfolio</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider">Total overdue</p>
             <p className="text-lg font-black">{formatINR(grandTotalOverdue)}</p>
           </div>
         </div>
@@ -123,13 +123,13 @@ export default function OverduePage() {
       {groupedOverdues.length === 0 ? (
         <EmptyState
           icon={<CheckCircle className="w-6 h-6 text-emerald-500" />}
-          title="No Overdue Accounts!"
-          description="Great job! All borrowers are currently up to date on their loan repayments."
+          title="No overdue payments"
+          description="All borrowers are up to date."
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {groupedOverdues.map((group) => (
-            <Card key={group.person.id} className="border-rose-200 dark:border-rose-900/40 space-y-4">
+            <Card key={group.person.id} className="space-y-4">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
@@ -138,7 +138,7 @@ export default function OverduePage() {
                   <p className="text-xs text-slate-500">+91 {group.person.phone}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold uppercase text-slate-400">Total Overdue</p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Overdue</p>
                   <p className="font-black text-lg text-rose-600 dark:text-rose-400">
                     {formatINR(group.totalOverdue)}
                   </p>

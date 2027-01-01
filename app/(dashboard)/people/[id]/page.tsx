@@ -148,12 +148,12 @@ export default function PersonDetailPage() {
         className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="w-4 h-4 mr-1" />
-        Back to People Ledger
+        All people
       </button>
 
       {/* Person Header Card */}
       <Card className="p-4 sm:p-6 bg-white dark:bg-[#131b2e] border border-slate-200/80 dark:border-slate-800 w-full max-w-full overflow-hidden box-border">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 w-full">
           <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0b1c30] text-white flex items-center justify-center font-bold text-lg sm:text-xl shadow-md shrink-0">
               {person.name.charAt(0)}
@@ -183,7 +183,7 @@ export default function PersonDetailPage() {
               <PlusCircle className="w-3.5 h-3.5 text-indigo-500 mr-1 shrink-0" />
               <span>Add Loan</span>
             </Button>
-            <Button size="sm" variant="success" onClick={() => setIsAddPaymentOpen(true)} className="w-full sm:w-auto text-xs px-2.5 py-1.5 col-span-2 sm:col-auto">
+            <Button size="sm" variant="success" onClick={() => setIsAddPaymentOpen(true)} className="w-full sm:w-auto text-xs px-2.5 py-1.5">
               <Receipt className="w-3.5 h-3.5 mr-1 shrink-0" />
               <span>Add Payment</span>
             </Button>
@@ -191,46 +191,46 @@ export default function PersonDetailPage() {
         </div>
 
         {/* Aggregated Financial Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 text-xs w-full max-w-full box-border">
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Total Borrowed</p>
-            <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 truncate">
+        <div className="grid grid-cols-2 xl:grid-cols-4 lg:grid-cols-7 gap-2 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 text-xs w-full max-w-full box-border">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Total Borrowed</p>
+            <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 break-words">
               {formatINR(summary.total_borrowed)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Total Paid</p>
-            <p className="font-extrabold text-sm sm:text-base text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Total Paid</p>
+            <p className="font-extrabold text-sm sm:text-base text-emerald-600 dark:text-emerald-400 mt-0.5 break-words">
               {formatINR(summary.total_paid)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Outstanding</p>
-            <p className="font-extrabold text-sm sm:text-base text-amber-600 dark:text-amber-400 mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Outstanding</p>
+            <p className="font-extrabold text-sm sm:text-base text-amber-600 dark:text-amber-400 mt-0.5 break-words">
               {formatINR(summary.outstanding)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Current Month Due</p>
-            <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Current Month Due</p>
+            <p className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 break-words">
               {formatINR(summary.current_month_due)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Month Paid</p>
-            <p className="font-extrabold text-sm sm:text-base text-emerald-600 mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Month Paid</p>
+            <p className="font-extrabold text-sm sm:text-base text-emerald-600 mt-0.5 break-words">
               {formatINR(summary.current_month_paid)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Month Pending</p>
-            <p className="font-extrabold text-sm sm:text-base text-rose-600 mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Month Pending</p>
+            <p className="font-extrabold text-sm sm:text-base text-rose-600 mt-0.5 break-words">
               {formatINR(summary.current_month_pending)}
             </p>
           </div>
-          <div className="bg-white/40 dark:bg-white/[0.04] backdrop-blur-xl p-2.5 rounded-xl border border-slate-200/50 dark:border-white/10 col-span-2 sm:col-span-1">
-            <p className="text-slate-400 font-bold uppercase text-[9px] sm:text-[10px] truncate">Overdue</p>
-            <p className="font-extrabold text-sm sm:text-base text-rose-600 mt-0.5 truncate">
+          <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl col-span-2 sm:col-span-1">
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Overdue</p>
+            <p className="font-extrabold text-sm sm:text-base text-rose-600 mt-0.5 break-words">
               {formatINR(summary.overdue_amount)}
             </p>
           </div>
@@ -273,7 +273,7 @@ export default function PersonDetailPage() {
                   <Badge status={loan.status} />
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl text-xs">
                   <div>
                     <p className="text-[10px] text-slate-400 font-semibold uppercase">Original Principal</p>
                     <p className="font-bold text-slate-900 dark:text-white">{formatINR(loan.original_amount)}</p>

@@ -50,12 +50,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f8f9ff] dark:bg-[#000000] w-full max-w-full overflow-x-hidden">
+    <div className="flex min-h-screen workspace w-full">
       {/* Desktop Sidebar */}
       <Sidebar />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-6 w-full max-w-full overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-6 w-full max-w-full">
         <Header
           title="LendWise"
           onOpenQuickAdd={() => setIsQuickAddOpen(true)}
@@ -72,55 +72,55 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Modal
         isOpen={isQuickAddOpen}
         onClose={() => setIsQuickAddOpen(false)}
-        title="Quick Financial Actions"
+        title="Quick add"
         maxWidth="sm"
       >
         <div className="grid grid-cols-1 gap-3">
           <Button
             variant="outline"
-            className="justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
+            className="!justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
             onClick={() => handleOpenModal('PERSON')}
           >
             <UserPlus className="w-5 h-5 text-blue-500 mr-3" />
             <div>
               <p className="font-bold text-sm text-slate-900 dark:text-white">Add Person</p>
-              <p className="text-xs text-slate-500">Create new friend borrower profile</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Create a borrower profile</p>
             </div>
           </Button>
 
           <Button
             variant="outline"
-            className="justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
+            className="!justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
             onClick={() => handleOpenModal('LOAN')}
           >
             <CreditCard className="w-5 h-5 text-indigo-500 mr-3" />
             <div>
               <p className="font-bold text-sm text-slate-900 dark:text-white">Add Loan</p>
-              <p className="text-xs text-slate-500">Record loan for friend or myself</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Track a personal or shared loan</p>
             </div>
           </Button>
 
           <Button
             variant="outline"
-            className="justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
+            className="!justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
             onClick={() => handleOpenModal('PAYMENT')}
           >
             <Receipt className="w-5 h-5 text-emerald-500 mr-3" />
             <div>
               <p className="font-bold text-sm text-slate-900 dark:text-white">Record Payment</p>
-              <p className="text-xs text-slate-500">Log incoming payment & allocate</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Allocate a payment to dues</p>
             </div>
           </Button>
 
           <Button
             variant="outline"
-            className="justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
+            className="!justify-start text-left py-3 px-4 rounded-2xl border-slate-200 dark:border-slate-800"
             onClick={() => handleOpenModal('ADJUSTMENT')}
           >
             <Sliders className="w-5 h-5 text-purple-500 mr-3" />
             <div>
               <p className="font-bold text-sm text-slate-900 dark:text-white">Add Adjustment</p>
-              <p className="text-xs text-slate-500">Manual balance correction or waiver</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Manual balance correction or waiver</p>
             </div>
           </Button>
         </div>

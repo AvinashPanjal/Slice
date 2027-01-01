@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/Card';
+
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -20,33 +20,24 @@ import {
 import {
   calculateDashboardStats,
   calculateDueRemaining,
-  aggregatePersonSummary,
+
   calculateDuePaid,
 } from '@/lib/calculations';
 import { formatINR } from '@/lib/utils/currency';
 import { formatDateDisplay, getCurrentMonthStr, getTodayStr, getDaysRemainingInfo } from '@/lib/utils/date';
 import { WhatsAppModal } from '@/components/people/WhatsAppModal';
 import { PaymentFormModal } from '@/components/payments/PaymentFormModal';
+import { CheckCircle, MessageSquare, PlusCircle, ArrowUpRight } from 'lucide-react';
+import { format, subMonths } from 'date-fns';
 import {
-  TrendingUp,
-  AlertTriangle,
-  Users,
-  CheckCircle,
-  PlusCircle,
-  Receipt,
-  MessageSquare,
-  ArrowUpRight,
-  PieChart as PieChartIcon,
-  Eye,
-} from 'lucide-react';
-import {
+  CartesianGrid,
   BarChart,
   Bar,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  Legend,
+
 } from 'recharts';
 
 interface PersonAttentionGroup {
@@ -63,6 +54,8 @@ interface PersonAttentionGroup {
 
 export default function DashboardPage() {
   const supabase = createClient();
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState('All');
   const [loading, setLoading] = useState(true);
 
   const [loans, setLoans] = useState<Loan[]>([]);
@@ -85,14 +78,8 @@ export default function DashboardPage() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [
-        { data: l },
-        { data: d },
-        { data: a },
-        { data: adj },
-        { data: p },
-        { data: t },
-      ] = await Promise.all([
+      setFailed(false);
+      const results = await Promise.all([
         supabase.from('loans').select('*'),
         supabase.from('monthly_dues').select('*'),
         supabase.from('payment_allocations').select('*'),
@@ -100,7 +87,18 @@ export default function DashboardPage() {
         supabase.from('people').select('*'),
         supabase.from('reminder_templates').select('*'),
       ]);
-
+      if (results.some(result => result.error)) {
+        setFailed(true);
+        return;
+      }
+      const [
+        { data: l },
+        { data: d },
+        { data: a },
+        { data: adj },
+        { data: p },
+        { data: t },
+      ] = results;
       if (l) setLoans(l);
       if (d) setDues(d);
       if (a) setAllocations(a);
@@ -108,6 +106,7 @@ export default function DashboardPage() {
       if (p) setPeople(p);
       if (t) setTemplates(t);
     } catch (err) {
+      setFailed(true);
       console.error(err);
     } finally {
       setLoading(false);
@@ -210,14 +209,19 @@ export default function DashboardPage() {
     return a.earliestDueDate.localeCompare(b.earliestDueDate);
   });
 
-  // Monthly Chart Data (Last 6 Months)
-  const chartData = [
-    { month: 'Mar', expected: 12000, received: 10000 },
-    { month: 'Apr', expected: 15000, received: 14000 },
-    { month: 'May', expected: 8000, received: 8000 },
-    { month: 'Jun', expected: 18000, received: 15000 },
-    { month: 'Jul', expected: stats.due_this_month, received: stats.received_this_month },
-  ];
+  const chartData = Array.from({ length: 6 }, (_, index) => {
+    const date = subMonths(todayDate, 5 - index);
+    const month = format(date, 'yyyy-MM');
+    const scheduled = dues.filter(d => d.due_month === month && !['WAIVED', 'SKIPPED'].includes(d.status));
+    return {
+      month: format(date, 'MMM'),
+      expected: scheduled.reduce((sum, d) => sum + Number(d.current_amount), 0),
+      received: scheduled.reduce((sum, d) => sum + calculateDuePaid(d, allocations), 0),
+    };
+  });
+  const visible = personAttentionList.filter(group =>
+    filter === 'All' || group.hasOverdue === (filter === 'Overdue')
+  );
 
   if (loading) {
     return (
@@ -232,223 +236,87 @@ export default function DashboardPage() {
     );
   }
 
+  if (failed) return <EmptyState title="Couldn’t load your ledger" description="Check your connection and try again." actionLabel="Retry" onAction={fetchDashboardData}/>;
+
   return (
-    <div className="space-y-8">
-      {/* 1. Summary Cards Overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <Card className="bg-gradient-to-br from-slate-900 to-slate-800 text-white dark:from-[#131b2e] dark:to-slate-900 border-none">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Given</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight">{formatINR(stats.total_given)}</h3>
-          <p className="text-[10px] text-slate-400 mt-2">Sum of original loans</p>
-        </Card>
-
-        <Card className="border-amber-200 dark:border-amber-900/40 bg-amber-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Outstanding</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight text-amber-600 dark:text-amber-400">
-            {formatINR(stats.total_outstanding)}
-          </h3>
-          <p className="text-[10px] text-slate-500 mt-2">Active balance</p>
-        </Card>
-
-        <Card className="border-blue-200 dark:border-blue-900/40 bg-blue-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Target Next Due</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight text-blue-600 dark:text-blue-400">
-            {formatINR(stats.due_this_month)}
-          </h3>
-          <p className="text-[10px] font-semibold text-slate-500 mt-2">
-            {stats.next_due_date ? `Due: ${formatDateDisplay(stats.next_due_date)}` : 'No upcoming due'}
-          </p>
-        </Card>
-
-        <Card className="border-emerald-200 dark:border-emerald-900/40 bg-emerald-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total Received</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight text-emerald-600 dark:text-emerald-400">
-            {formatINR(stats.total_paid)}
-          </h3>
-          <p className="text-[10px] text-slate-500 mt-2">
-            {stats.received_this_month > 0 ? `${formatINR(stats.received_this_month)} in active cycle` : 'Total collected all-time'}
-          </p>
-        </Card>
-
-        <Card className="border-rose-200 dark:border-rose-900/40 bg-rose-500/5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Overdue</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight text-rose-600 dark:text-rose-400">
-            {formatINR(stats.overdue_amount)}
-          </h3>
-          <p className="text-[10px] text-slate-500 mt-2">Past due date</p>
-        </Card>
-
-        <Card>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Pending People</p>
-          <h3 className="text-xl sm:text-2xl font-black mt-1 tracking-tight text-slate-900 dark:text-white">
-            {stats.pending_people_count}
-          </h3>
-          <p className="text-[10px] text-slate-500 mt-2">Borrowers with due</p>
-        </Card>
+    <div className="overview">
+      <div className="flex justify-between items-center">
+        <h1>Overview</h1>
+        <Link className="see-more" href="/reports">View reports <ArrowUpRight size={17}/></Link>
       </div>
 
-      {/* 2. Needs Attention Section (Priority for Daily Use) */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-amber-500" />
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Needs Immediate Attention
-            </h2>
-          </div>
-          <span className="text-xs font-bold text-slate-400">
-            {personAttentionList.length} borrower{personAttentionList.length !== 1 ? 's' : ''} with pending dues
-          </span>
-        </div>
-
-        {personAttentionList.length === 0 ? (
-          <EmptyState
-            icon={<CheckCircle className="w-6 h-6 text-emerald-500" />}
-            title="All Clear! No Overdue Payments"
-            description="Everyone has cleared their pending dues for this cycle."
-          />
-        ) : (
-          <div className="space-y-2.5">
-            {personAttentionList.map((grp) => {
-              const remInfo = getDaysRemainingInfo(grp.earliestDueDate, false);
-
-              return (
-                <div
-                  key={grp.groupKey}
-                  className={`p-4 rounded-3xl transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
-                    grp.hasOverdue
-                      ? 'border-rose-500/40 dark:border-rose-500/40 bg-rose-500/10 dark:bg-rose-950/20'
-                      : 'border-slate-200/80 dark:border-[#1f1f23] bg-white dark:bg-[#070708]'
-                  }`}
-                >
-                  {/* Left: Borrower info */}
-                  <div className="flex items-center space-x-3 min-w-[200px]">
-                    <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-sm">
-                      {grp.person ? grp.person.name.charAt(0).toUpperCase() : 'M'}
-                    </div>
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        {grp.person ? (
-                          <Link
-                            href={`/people/${grp.person.id}`}
-                            className="font-extrabold text-sm text-slate-900 dark:text-white hover:underline"
-                          >
-                            {grp.person.name}
-                          </Link>
-                        ) : (
-                          <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">Myself</h4>
-                        )}
-                        <Badge status={grp.hasOverdue ? 'OVERDUE' : 'PENDING'} />
-                      </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {grp.person?.phone ? `+91 ${grp.person.phone}` : 'Personal Loan'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Center: Upcoming Due Date & Pending Balance */}
-                  <div className="flex items-center space-x-6 text-xs">
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-slate-400">Upcoming Due</p>
-                      <p className="font-bold text-slate-800 dark:text-slate-200">
-                        {formatDateDisplay(grp.earliestDueDate)}
-                      </p>
-                      <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${remInfo.badgeClass}`}>
-                        {remInfo.label}
-                      </span>
-                    </div>
-
-                    <div className="text-right sm:text-left border-l border-slate-100 dark:border-slate-800 pl-4">
-                      <p className="text-[10px] uppercase font-bold text-slate-400">Pending Amount</p>
-                      <p className="font-black text-sm text-rose-600 dark:text-rose-400">
-                        {formatINR(grp.totalPending)}
-                      </p>
-                      <p className="text-[10px] text-slate-400">{grp.duesCount} item(s)</p>
-                    </div>
-                  </div>
-
-                  {/* Right: Quick Action Buttons */}
-                  <div className="flex items-center space-x-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
-                    <Button
-                      size="sm"
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 shadow-sm shadow-emerald-500/20"
-                      onClick={() => handleQuickMarkPaid(grp.dueIds)}
-                    >
-                      <CheckCircle className="w-3.5 h-3.5 mr-1 text-white" />
-                      Mark Paid
-                    </Button>
-
-                    {grp.person && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-xs text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50"
-                        title="Send WhatsApp Reminder"
-                        onClick={() =>
-                          setSelectedPersonForWhatsApp({
-                            person: grp.person!,
-                            dueAmount: grp.totalPending,
-                            paidAmount: 0,
-                            remainingAmount: grp.totalPending,
-                            dueDate: grp.earliestDueDate,
-                          })
-                        }
-                      >
-                        <MessageSquare className="w-3.5 h-3.5 mr-1" />
-                        WhatsApp
-                      </Button>
-                    )}
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-xs"
-                      onClick={() => setPaymentModalPersonId(grp.personId)}
-                    >
-                      <PlusCircle className="w-3.5 h-3.5 mr-1 text-slate-500" />
-                      Payment
-                    </Button>
-
-                    {grp.person && (
-                      <Link href={`/people/${grp.person.id}`}>
-                        <Button size="sm" variant="outline" className="text-xs px-2.5" title="View Profile">
-                          <Eye className="w-3.5 h-3.5 text-slate-500" />
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+      <div className="totals sheet">
+        <section>
+          <p>Outstanding balance</p>
+          <strong>{formatINR(stats.total_outstanding)}</strong>
+          <Link href="/people">{stats.pending_people_count} {stats.pending_people_count === 1 ? 'person' : 'people'} with dues <ArrowUpRight size={15}/></Link>
+        </section>
+        <section><p>Total given</p><strong>{formatINR(stats.total_given)}</strong><Link href="/loans">All loans <ArrowUpRight size={15}/></Link></section>
+        <section><p>Total received</p><strong>{formatINR(stats.total_paid)}</strong><Link href="/payments">Payments <ArrowUpRight size={15}/></Link></section>
+        <section><p>Overdue</p><strong className={stats.overdue_amount ? 'text-rose-600 dark:text-rose-400' : ''}>{formatINR(stats.overdue_amount)}</strong><Link href="/overdue">Review overdue <ArrowUpRight size={15}/></Link></section>
       </div>
 
-      {/* 3. Collection Trends Chart */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
-              Monthly Repayment Analytics
-            </h3>
-            <p className="text-xs text-slate-500">Expected vs Received collection history</p>
-          </div>
-          <TrendingUp className="w-5 h-5 text-emerald-500" />
-        </div>
+      <div className="insights">
+        <section className="sheet">
+          <h2>Repayments</h2>
+          <div className="chart-key"><span>Scheduled</span><span>Received</span> by due month</div>
+          {chartData.some(d => d.expected || d.received) ?
+          <div className="h-44 mt-4">
+            <ResponsiveContainer>
+              <BarChart data={chartData} barGap={3} margin={{left:0,right:0,top:6,bottom:0}}>
+                <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 3"/>
+                <XAxis dataKey="month" axisLine={false} tickLine={false} fontSize={12} stroke="var(--quiet)" />
+                <YAxis width={55} axisLine={false} tickLine={false} fontSize={11} stroke="var(--quiet)" tickFormatter={v => '₹' + new Intl.NumberFormat('en-IN', {notation:'compact'}).format(v)}/>
+                <Tooltip cursor={{fill:'var(--ground)'}} contentStyle={{background:'var(--paper)',borderColor:'var(--line)',borderRadius:10}} formatter={v => formatINR(Number(v))}/>
+                <Bar isAnimationActive={false} dataKey="expected" fill="#a8bef7" name="Scheduled" radius={[4,4,0,0]} maxBarSize={24}/>
+                <Bar isAnimationActive={false} dataKey="received" fill="#2355d0" name="Received" radius={[4,4,0,0]} maxBarSize={24}/>
+              </BarChart>
+            </ResponsiveContainer>
+          </div> : <p className="h-44 grid place-items-center text-sm text-slate-500 dark:text-slate-400">No dues in the last six months.</p>}
+        </section>
+        <section className="cycle sheet">
+          <h2>Active cycle</h2>
+          <p>{stats.next_due_date ? (stats.next_due_date < today ? 'Due since ' : 'Next due ') + formatDateDisplay(stats.next_due_date) : 'No upcoming dues'}</p>
+          <strong>{formatINR(stats.due_this_month)}</strong>
+          <progress aria-label="Received in active cycle" max={stats.due_this_month || 1} value={stats.received_this_month}/>
+          <p>{formatINR(stats.received_this_month)} received</p>
+          <Link className="see-more" href="/calendar">Open calendar <ArrowUpRight size={16}/></Link>
+        </section>
+      </div>
 
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" fontSize={12} />
-              <Tooltip formatter={(value: any) => formatINR(Number(value))} />
-              <Legend />
-              <Bar dataKey="expected" fill="#3b82f6" name="Expected Due" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="received" fill="#10b981" name="Received" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+      <section className="queue sheet">
+        <div className="flex flex-wrap gap-3 items-center justify-between">
+          <h2>Payments due</h2>
+          <div className="tabs">
+            {['All','Overdue','Upcoming'].map(tab => <button key={tab} aria-pressed={filter === tab} onClick={() => setFilter(tab)}>{tab}</button>)}
+          </div>
         </div>
-      </Card>
+        {!visible.length && <p className="text-center py-10 text-sm text-slate-500 dark:text-slate-400">No {filter === 'All' ? 'pending' : filter.toLowerCase()} payments in this view.</p>}
+        {visible.map(grp => (
+          <article key={grp.groupKey}>
+            <div className="flex gap-3 items-center min-w-0">
+              <span className="initial">{grp.person?.name.charAt(0).toUpperCase() || 'M'}</span>
+              <div className="min-w-0 break-words">
+                {grp.person ? <Link className="hover:underline" href={'/people/' + grp.person.id}>{grp.person.name}</Link> : 'Myself'}
+                <p>{grp.person?.phone ? '+91 ' + grp.person.phone : grp.person ? 'Borrower' : 'Personal loan'}</p>
+              </div>
+            </div>
+            <div>{formatDateDisplay(grp.earliestDueDate)}<p>{getDaysRemainingInfo(grp.earliestDueDate,false).label}</p></div>
+            <div>{formatINR(grp.totalPending)}<p>{grp.duesCount} {grp.duesCount === 1 ? 'item' : 'items'}</p></div>
+            <div><Badge status={grp.hasOverdue ? 'OVERDUE' : 'PENDING'}/></div>
+            <div className="row-actions">
+              {grp.person && <Button variant="outline" size="sm" title="WhatsApp reminder" onClick={() => setSelectedPersonForWhatsApp({
+                person: grp.person!, dueAmount: grp.totalPending, paidAmount: 0,
+                remainingAmount: grp.totalPending, dueDate: grp.earliestDueDate
+              })}><MessageSquare size={16}/></Button>}
+              {grp.personId && <Button variant="outline" size="sm" onClick={() => setPaymentModalPersonId(grp.personId)}><PlusCircle size={15} className="mr-1"/>Payment</Button>}
+              <Button size="sm" onClick={() => {
+                if (window.confirm('Mark ' + formatINR(grp.totalPending) + ' for ' + (grp.person?.name || 'myself') + ' as paid?')) handleQuickMarkPaid(grp.dueIds);
+              }}><CheckCircle size={15} className="mr-1"/>Mark paid</Button>
+            </div>
+          </article>
+        ))}
+      </section>
 
       {/* WhatsApp Modal */}
       {selectedPersonForWhatsApp && (

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Wallet } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -44,14 +44,11 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center p-4 bg-[#f8f9ff] dark:bg-[#0b1c30]">
-      <div className="w-full max-w-md bg-white dark:bg-[#131b2e] rounded-3xl p-8 shadow-xl border border-slate-100 dark:border-slate-800 space-y-6">
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#0b1c30] text-white flex items-center justify-center shadow-lg">
-            <Wallet className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Create LendWise Account
+    <div className="access-body">
+      <div className="space-y-6">
+        <div className="intro">
+          <h1>
+            Create your account
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Start tracking personal loans, dues, and WhatsApp reminders
@@ -74,8 +71,8 @@ export default function SignupPage() {
           />
 
           <Input
-            label="Email Address"
-            type="email"
+            label="Email address"
+            type="email" autoComplete="email"
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -84,7 +81,7 @@ export default function SignupPage() {
 
           <Input
             label="Password"
-            type="password"
+            type="password" autoComplete="new-password"
             placeholder="Minimum 6 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -92,14 +89,14 @@ export default function SignupPage() {
           />
 
           <Button type="submit" isLoading={loading} className="w-full" size="lg">
-            Create Account
+            Create account <ArrowRight size={18}/>
           </Button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500">
+        <div className="switch-account">
           Already have an account?{' '}
           <Link href="/login" className="font-bold text-[#0b1c30] dark:text-white hover:underline">
-            Sign In
+            Sign in <ArrowRight size={18}/>
           </Link>
         </div>
       </div>

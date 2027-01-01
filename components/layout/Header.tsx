@@ -1,5 +1,6 @@
 'use client';
 
+import { Brand } from './Brand';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Sun, Moon, LogOut, Calendar as CalendarIcon, Maximize, Minimize } from 'lucide-react';
@@ -12,7 +13,7 @@ interface HeaderProps {
   onOpenQuickAdd?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ title, onOpenQuickAdd }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd }) => {
   const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -34,20 +35,6 @@ export const Header: React.FC<HeaderProps> = ({ title, onOpenQuickAdd }) => {
     document.addEventListener('fullscreenchange', handleFSChange);
     document.addEventListener('webkitfullscreenchange', handleFSChange);
 
-    // Auto-enter fullscreen on first touch/click gesture if not already fullscreen
-    const handleFirstUserGesture = () => {
-      if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-        const elem = document.documentElement as any;
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
-        }
-      }
-    };
-    window.addEventListener('touchstart', handleFirstUserGesture, { once: true });
-    window.addEventListener('click', handleFirstUserGesture, { once: true });
-
     const fetchUser = async () => {
       const { data } = await supabase.auth.getUser();
       if (data.user) {
@@ -59,8 +46,6 @@ export const Header: React.FC<HeaderProps> = ({ title, onOpenQuickAdd }) => {
     return () => {
       document.removeEventListener('fullscreenchange', handleFSChange);
       document.removeEventListener('webkitfullscreenchange', handleFSChange);
-      window.removeEventListener('touchstart', handleFirstUserGesture);
-      window.removeEventListener('click', handleFirstUserGesture);
     };
   }, [supabase]);
 
@@ -105,51 +90,23 @@ export const Header: React.FC<HeaderProps> = ({ title, onOpenQuickAdd }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-white dark:bg-[#000000] border-b border-slate-200/80 dark:border-[#1f1f23] px-3 sm:px-8 py-3.5 flex items-center justify-between w-full max-w-full overflow-x-hidden box-border">
-      <div className="min-w-0 shrink">
-        <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-          {title}
-        </h1>
-        <div className="hidden xs:flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          <CalendarIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span className="truncate">{currentMonth}</span>
-        </div>
+    <header className="tools">
+      <div className="md:hidden"><Brand/></div>
+      <div className="hidden md:flex items-center gap-2 text-sm">
+        <CalendarIcon size={17}/>{currentMonth}
       </div>
-
-      <div className="flex items-center space-x-1 sm:space-x-2.5 shrink-0">
-        {/* Fullscreen Toggle */}
-        <button
-          onClick={toggleFullscreen}
-          className="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-        >
-          {isFullscreen ? <Minimize className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" /> : <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />}
+      <div className="flex items-center gap-1 sm:gap-3">
+        <button onClick={toggleFullscreen} title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}>
+          {isFullscreen ? <Minimize size={18}/> : <Maximize size={18}/>}
         </button>
-
-        {/* Dark Mode Toggle */}
-        <button
-          onClick={toggleDarkMode}
-          className="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          title="Toggle Dark Mode"
-        >
-          {darkMode ? <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
+        <button onClick={toggleDarkMode} title={darkMode ? 'Light mode' : 'Dark mode'}>
+          {darkMode ? <Sun size={19}/> : <Moon size={19}/>}
         </button>
-
-        {/* Quick Add Button */}
-        {onOpenQuickAdd && (
-          <Button onClick={onOpenQuickAdd} size="sm" className="shadow-md px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs">
-            <Plus className="w-4 h-4 sm:mr-1.5" />
-            <span className="hidden sm:inline">Quick Add</span>
-          </Button>
-        )}
-
-        {/* User logout button */}
-        <button
-          onClick={handleLogout}
-          className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-          title="Log out"
-        >
-          <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
+        <Button onClick={onOpenQuickAdd} aria-label="Quick add">
+          <Plus size={18}/><span className="hidden sm:inline ml-2">Quick add</span>
+        </Button>
+        <button onClick={handleLogout} title={userEmail ? 'Sign out of ' + userEmail : 'Sign out'}>
+          <LogOut size={18}/>
         </button>
       </div>
     </header>

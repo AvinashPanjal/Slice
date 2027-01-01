@@ -76,17 +76,17 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       {/* Calendar Controls */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-4 items-center justify-between">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Due Dates Calendar
+            Calendar
           </h1>
-          <p className="text-xs text-slate-500">Visual monthly schedule of expected payments and due dates</p>
+          <p className="text-xs text-slate-500">Choose a payment to view its details.</p>
         </div>
 
         <div className="flex items-center space-x-3 bg-white dark:bg-[#131b2e] border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 shadow-sm">
           <button
-            onClick={() => changeMonth(-1)}
+            aria-label="Previous month" onClick={() => changeMonth(-1)}
             className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -95,7 +95,7 @@ export default function CalendarPage() {
             {formatMonthDisplay(currentYearMonth)}
           </span>
           <button
-            onClick={() => changeMonth(1)}
+            aria-label="Next month" onClick={() => changeMonth(1)}
             className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
           >
             <ChevronRight className="w-4 h-4" />
@@ -105,7 +105,7 @@ export default function CalendarPage() {
 
       {/* Calendar Grid */}
       <Card className="p-4 sm:p-6 overflow-x-auto">
-        <div className="min-w-[700px]">
+        <div className="hidden xl:block">
           {/* Day Headers */}
           <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
             <span>Sun</span>
@@ -182,6 +182,16 @@ export default function CalendarPage() {
               );
             })}
           </div>
+        </div>
+        <div className="xl:hidden">
+          {!dues.some(d => d.due_date.startsWith(currentYearMonth)) && <p className="text-center py-8 text-sm">No payments scheduled this month.</p>}
+          {dues.filter(d => d.due_date.startsWith(currentYearMonth)).sort((a,b) => a.due_date.localeCompare(b.due_date)).map(d => (
+            <button key={d.id} className="agenda" onClick={() => setSelectedDue(d)}>
+              <b>{d.due_date.slice(-2)}</b>
+              <span>{d.person?.name || 'Myself'}<small>{d.due_date < today && calculateDueRemaining(d, allocations) > 0 ? 'Overdue' : d.status.toLowerCase().replace('_',' ')}</small></span>
+              <strong>{formatINR(d.current_amount)}</strong>
+            </button>
+          ))}
         </div>
       </Card>
 

@@ -23,16 +23,16 @@ const MAIN_MOBILE_NAV = [
   { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
   { label: 'People', href: '/people', icon: Users },
   { label: 'Loans', href: '/loans', icon: CreditCard },
-  { label: 'Sources', href: '/loan-sources', icon: Building2 },
+  { label: 'Payments', href: '/payments', icon: Receipt },
 ];
 
 const ALL_MENU_NAV = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, desc: 'Overview & metrics' },
-  { label: 'People Ledger', href: '/people', icon: Users, desc: 'Borrowers & history' },
-  { label: 'Individual Loans', href: '/loans', icon: CreditCard, desc: 'Active & closed loans' },
+  { label: 'People', href: '/people', icon: Users, desc: 'Borrowers & history' },
+  { label: 'Loans', href: '/loans', icon: CreditCard, desc: 'Active & closed loans' },
   { label: 'Loan Sources & Apps', href: '/loan-sources', icon: Building2, desc: 'Slice, Navi, Custom sources' },
   { label: 'Payments', href: '/payments', icon: Receipt, desc: 'Allocations & receipts' },
-  { label: 'Overdue Dues', href: '/overdue', icon: AlertCircle, desc: 'Pending overdue alerts' },
+  { label: 'Overdue', href: '/overdue', icon: AlertCircle, desc: 'Pending overdue alerts' },
   { label: 'Calendar', href: '/calendar', icon: Calendar, desc: 'Monthly repayment timeline' },
   { label: 'Reports', href: '/reports', icon: BarChart3, desc: 'Analytics & insights' },
   { label: 'Settings', href: '/settings', icon: Settings, desc: 'Preferences & profile' },
@@ -102,12 +102,12 @@ export const BottomNav: React.FC = () => {
 
       {/* Slide-Up Mobile More Drawer */}
       {isMenuOpen && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-[#000000] rounded-t-3xl p-5 border-t border-slate-200 dark:border-[#1f1f23] max-h-[85vh] flex flex-col transition-all">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-[#152139] rounded-t-3xl p-5 border-t border-slate-200 dark:border-[#1f1f23] max-h-[85vh] flex flex-col transition-all">
           {/* Drawer Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">LendWise Menu</h3>
-              <p className="text-[11px] text-slate-500">Quick access to all features</p>
+              <p className="text-[11px] text-slate-500">Personal ledger</p>
             </div>
             <button
               onClick={() => setIsMenuOpen(false)}
@@ -159,7 +159,7 @@ export const BottomNav: React.FC = () => {
               onClick={handleInstallPWA}
               className="w-full flex items-center justify-center space-x-2 py-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold hover:bg-indigo-100 transition-all border border-indigo-200/50"
             >
-              <span>📱 Add to Home Screen</span>
+              <span>Add to home screen</span>
             </button>
 
             <button
@@ -174,8 +174,8 @@ export const BottomNav: React.FC = () => {
       )}
 
       {/* Bottom Sticky Navigation Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#000000] border-t border-slate-200 dark:border-[#1f1f23] px-3 py-1.5 shadow-lg">
-        <div className="flex items-center justify-between max-w-md mx-auto">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#152139] border-t border-slate-200 dark:border-[#1f1f23] px-3 py-1.5 shadow-lg">
+        <div className="grid grid-cols-5 items-center max-w-md mx-auto">
           {MAIN_MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -184,14 +184,14 @@ export const BottomNav: React.FC = () => {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center py-1 px-2.5 rounded-2xl transition-all ${
+                className={`flex flex-col items-center py-1.5 px-0 rounded-2xl transition-all ${
                   isActive
                     ? 'text-[#0b1c30] dark:text-white font-extrabold'
-                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-semibold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-semibold'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${isActive ? 'scale-110 text-indigo-600 dark:text-indigo-400' : ''}`} />
-                <span className="text-[10px] mt-0.5 whitespace-nowrap">{item.label}</span>
+                <span className="text-[11px] mt-0.5 whitespace-nowrap">{item.label}</span>
               </Link>
             );
           })}
@@ -199,12 +199,12 @@ export const BottomNav: React.FC = () => {
           {/* More Menu Button */}
           <button
             onClick={() => setIsMenuOpen(true)}
-            className={`flex flex-col items-center py-1 px-2.5 rounded-2xl transition-all ${
-              isMenuOpen ? 'text-indigo-600 dark:text-indigo-400 font-extrabold' : 'text-slate-400 hover:text-slate-600 font-semibold'
+            className={`flex flex-col items-center py-1.5 px-0 rounded-2xl transition-all ${
+              isMenuOpen ? 'text-indigo-600 dark:text-indigo-400 font-extrabold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-600 font-semibold'
             }`}
           >
             <Menu className="w-5 h-5" />
-            <span className="text-[10px] mt-0.5">More</span>
+            <span className="text-[11px] mt-0.5">More</span>
           </button>
         </div>
       </div>

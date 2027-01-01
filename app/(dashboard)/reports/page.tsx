@@ -9,7 +9,7 @@ import { calculateTotalBorrowed, calculateLoanRemaining } from '@/lib/calculatio
 import { formatINR } from '@/lib/utils/currency';
 import { BarChart3, Building2, Users } from 'lucide-react';
 import {
-  BarChart,
+  Legend, BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -105,9 +105,9 @@ export default function ReportsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-          Financial Portfolio Reports
+          Reports
         </h1>
-        <p className="text-xs text-slate-500">Comprehensive breakdown by borrower and lending source platform</p>
+        <p className="text-xs text-slate-500">Compare loan amounts and outstanding balances.</p>
       </div>
 
       {/* Person Breakdown Report */}
@@ -115,18 +115,19 @@ export default function ReportsPage() {
         <div className="flex items-center space-x-2">
           <Users className="w-5 h-5 text-blue-500" />
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-            Borrower Breakdown Report
+            By borrower
           </h2>
         </div>
 
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={personReportData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" fontSize={12} />
-              <Tooltip formatter={(val: any) => formatINR(Number(val))} />
-              <Bar dataKey="borrowed" fill="#3b82f6" name="Total Borrowed" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="outstanding" fill="#f59e0b" name="Outstanding" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="name" stroke="var(--quiet)" fontSize={12} />
+              <YAxis stroke="var(--quiet)" fontSize={12} />
+              <Tooltip contentStyle={{background:"var(--paper)", borderColor:"var(--line)"}} formatter={(val: any) => formatINR(Number(val))} />
+              <Legend iconType="circle" iconSize={9} wrapperStyle={{fontSize:13}}/>
+              <Bar maxBarSize={45} dataKey="borrowed" fill="#2355d0" name="Total Borrowed" radius={[4, 4, 0, 0]} />
+              <Bar maxBarSize={45} dataKey="outstanding" fill="#ef6837" name="Outstanding" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -137,18 +138,19 @@ export default function ReportsPage() {
         <div className="flex items-center space-x-2">
           <Building2 className="w-5 h-5 text-indigo-500" />
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-            Loan Source Platform Breakdown
+            By loan source
           </h2>
         </div>
 
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={sourceReportData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" fontSize={12} />
-              <Tooltip formatter={(val: any) => formatINR(Number(val))} />
-              <Bar dataKey="borrowed" fill="#6366f1" name="Borrowed from App" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="outstanding" fill="#e11d48" name="Current Outstanding" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="name" stroke="var(--quiet)" fontSize={12} />
+              <YAxis stroke="var(--quiet)" fontSize={12} />
+              <Tooltip contentStyle={{background:"var(--paper)", borderColor:"var(--line)"}} formatter={(val: any) => formatINR(Number(val))} />
+              <Legend iconType="circle" iconSize={9} wrapperStyle={{fontSize:13}}/>
+              <Bar maxBarSize={45} dataKey="borrowed" fill="#2355d0" name="Borrowed from App" radius={[4, 4, 0, 0]} />
+              <Bar maxBarSize={45} dataKey="outstanding" fill="#ef6837" name="Current Outstanding" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

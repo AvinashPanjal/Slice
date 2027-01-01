@@ -17,9 +17,9 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   let baseClasses =
-    'inline-flex items-center justify-center font-semibold rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
+    'control inline-flex items-center justify-center font-semibold rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
 
-  let variantClasses = 'bg-[#0b1c30] text-white hover:bg-[#13253d] focus:ring-[#0b1c30] dark:bg-slate-700 dark:hover:bg-slate-600';
+  let variantClasses = 'primary-action text-white focus:ring-blue-500';
 
   if (variant === 'secondary') {
     variantClasses = 'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700';
